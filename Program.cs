@@ -37,4 +37,10 @@ while (true)
     chunks.AddRange(buffer[..bytesRead]);
 }
 
-Console.WriteLine(Encoding.UTF8.GetString(chunks.ToArray()));
+string response = Encoding.UTF8.GetString(chunks.ToArray());
+Console.WriteLine(response);
+
+Console.Write("enter output file path: ");
+string filePath = Console.ReadLine()!;
+File.WriteAllText(filePath, response);
+Console.WriteLine($"saved to {filePath}");

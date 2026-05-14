@@ -37,10 +37,24 @@ while (true)
     chunks.AddRange(buffer[..bytesRead]);
 }
 
-string response = Encoding.UTF8.GetString(chunks.ToArray());
-Console.WriteLine(response);
+byte[] responseBytes = chunks.ToArray();
+
+int headerEnd = 0;
+for (int i = 0; i < responseBytes.Length - 3; i++)
+{
+    if (responseBytes[i] == '\r' && responseBytes[i+1 ] == '\n' && responseBytes[i+2 ] == '\r' && responseBytes[i+3] == '\n')
+    {
+        headerEnd = i + 4;
+        break;
+    }
+}
+
+string headers = Encoding.UTF8.GetString(responseBytes[..headerEnd]);
+Console.WriteLine(headers);
+
+byte[] body = responseBytes[headerEnd..];
 
 Console.Write("enter output file path: ");
 string filePath = Console.ReadLine()!;
-File.WriteAllText(filePath, response);
+File.WriteAllBytes(filePath, body);
 Console.WriteLine($"saved to {filePath}");
